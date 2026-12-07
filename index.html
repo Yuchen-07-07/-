@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>築籬定砂動畫</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e17;
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+  </head>
+  <body class="relative select-none text-slate-100">
+    <body class="relative select-none text-slate-100">
+
+  <!-- 頂部極簡透卡風格時間索引 (如您草圖上的五個黃色標籤) -->
+  <div class="absolute top-5 left-1/2 -translate-x-1/2 z-20 w-11/12 max-w-4xl">
+    <div class="grid grid-cols-5 gap-2 sm:gap-3">
+      <div id="tab-0" class="time-tab flex flex-col items-center py-2 px-1 rounded-xl bg-slate-900/80 backdrop-blur-md border border-amber-400 text-amber-300 shadow-lg transition-all duration-500 scale-105">
+        <span class="text-[11px] sm:text-xs font-bold text-amber-400 tracking-wider">115年 9月</span>
+        <span class="text-xs sm:text-sm font-extrabold mt-0.5">① 原始沙灘</span>
+        <div class="h-1 w-8 sm:w-12 bg-amber-400 rounded-full mt-1.5 transition-all"></div>
+      </div>
+      <div id="tab-1" class="time-tab flex flex-col items-center py-2 px-1 rounded-xl bg-slate-900/40 backdrop-blur-md border border-slate-700/60 text-slate-400 shadow-md transition-all duration-500 opacity-60">
+        <span class="text-[11px] sm:text-xs font-semibold tracking-wider">115年 10月</span>
+        <span class="text-xs sm:text-sm font-semibold mt-0.5">② 架設竹籬</span>
+        <div class="h-1 w-8 sm:w-12 bg-transparent rounded-full mt-1.5 transition-all"></div>
+      </div>
+      <div id="tab-2" class="time-tab flex flex-col items-center py-2 px-1 rounded-xl bg-slate-900/40 backdrop-blur-md border border-slate-700/60 text-slate-400 shadow-md transition-all duration-500 opacity-60">
+        <span class="text-[11px] sm:text-xs font-semibold tracking-wider">116年 3月</span>
+        <span class="text-xs sm:text-sm font-semibold mt-0.5">③ 聚砂成丘</span>
+        <div class="h-1 w-8 sm:w-12 bg-transparent rounded-full mt-1.5 transition-all"></div>
+      </div>
+      <div id="tab-3" class="time-tab flex flex-col items-center py-2 px-1 rounded-xl bg-slate-900/40 backdrop-blur-md border border-slate-700/60 text-slate-400 shadow-md transition-all duration-500 opacity-60">
+        <span class="text-[11px] sm:text-xs font-semibold tracking-wider">116年 4月</span>
+        <span class="text-xs sm:text-sm font-semibold mt-0.5">④ 地被蔓生</span>
+        <div class="h-1 w-8 sm:w-12 bg-transparent rounded-full mt-1.5 transition-all"></div>
+      </div>
+      <div id="tab-4" class="time-tab flex flex-col items-center py-2 px-1 rounded-xl bg-slate-900/40 backdrop-blur-md border border-slate-700/60 text-slate-400 shadow-md transition-all duration-500 opacity-60">
+        <span class="text-[11px] sm:text-xs font-semibold tracking-wider">116年 5月</span>
+        <span class="text-xs sm:text-sm font-semibold mt-0.5">⑤ 保安成林</span>
+        <div class="h-1 w-8 sm:w-12 bg-transparent rounded-full mt-1.5 transition-all"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮動當前進程敘述標籤 (乾淨簡約小標) -->
+  <div class="absolute bottom-6 left-6 z-20 pointer-events-none flex flex-col gap-1">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="scene-title" class="text-lg sm:text-xl font-black text-white tracking-wide drop-shadow-md">
+        115年 9月：初始海岸侵蝕與強烈飛砂
+      </span>
+    </div>
+    <p id="scene-desc" class="text-xs sm:text-sm text-slate-300 max-w-lg drop-shadow bg-slate-900/60 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-700/50">
+      平坦裸露的沙岸受強勁向岸風吹拂，表層細沙不斷流向內陸流失。
+    </p>
+  </div>
+
+  <!-- 右下角極簡播放/重播控制 -->
+  <div class="absolute bottom-6 right-6 z-20 flex items-center gap-2">
+    <button id="btn-toggle-play" class="p-3 bg-slate-900/80 hover:bg-slate-800 text-white rounded-full shadow-lg border border-slate-700/70 backdrop-blur-md active:scale-90 transition">
+      <svg id="icon-pause" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+      <svg id="icon-play" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>
+    </button>
+    <button id="btn-replay" class="p-3 bg-slate-900/80 hover:bg-slate-800 text-slate-300 rounded-full shadow-lg border border-slate-700/70 backdrop-blur-md active:scale-90 transition" title="從頭播放">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+    </button>
+  </div>
+
+  <!-- 全螢幕 Canvas 畫布 -->
+  <canvas id="animationCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('animationCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 動畫時間長度與時間軸配置
+    // 總循環時間 30 秒 (每階段約 6 秒平滑演替)
+    const TOTAL_DURATION = 32; 
+    let elapsedTime = 0;
+    let isPlaying = true;
+    let lastTimestamp = performance.now();
+
+    const STAGES = [
+      {
+        idx: 0,
+        month: "115年 9月",
+        title: "115年 9月：初始海岸侵蝕與強烈飛砂",
+        desc: "未築籬前：平坦裸露的沙岸受海風強烈吹拂，乾燥細沙不斷飛揚內移。",
+        fenceGrowth: 0,
+        duneGrowth: 0,
+        plantGrowth: 0,
+        forestGrowth: 0,
+        windStrength: 1.4
+      },
+      {
+        idx: 1,
+        month: "115年 10月",
+        title: "115年 10月：架設竹編堆砂籬",
+        desc: "種竹籬後：在沙灘垂直風向架設直橫交織的透空竹編柵欄，開始降低地表風速。",
+        fenceGrowth: 1.0,
+        duneGrowth: 0.12,
+        plantGrowth: 0,
+        forestGrowth: 0,
+        windStrength: 1.2
+      },
+      {
+        idx: 2,
+        month: "116年 3月",
+        title: "116年 3月：攔沙減風，聚砂成丘",
+        desc: "風阻沉降：竹籬背風側風速驟降，飛砂持續沉積隆起成波浪型沙丘，將竹籬下部逐漸掩埋。",
+        fenceGrowth: 0.82,
+        duneGrowth: 0.95,
+        plantGrowth: 0.08,
+        forestGrowth: 0,
+        windStrength: 0.9
+      },
+      {
+        idx: 3,
+        month: "116年 4月",
+        title: "116年 4月：先驅耐鹽地被植物蔓生",
+        desc: "植物生長順序①：馬鞍藤、濱刺麥等耐鹽草本先驅植物在沙丘扎根，開出小花固著沙面。",
+        fenceGrowth: 0.65,
+        duneGrowth: 1.0,
+        plantGrowth: 1.0,
+        forestGrowth: 0.2,
+        windStrength: 0.75
+      },
+      {
+        idx: 4,
+        month: "116年 5月",
+        title: "116年 5月：海岸防風保安林成形",
+        desc: "植物生長順序②：沙丘後方的木麻黃林快速長成茂盛高大的海岸林，形成多層次綠色長城。",
+        fenceGrowth: 0.5,
+        duneGrowth: 1.0,
+        plantGrowth: 1.0,
+        forestGrowth: 1.0,
+        windStrength: 0.6
+      }
+    ];
+
+    // 動態粒子系統 (飛砂與落葉)
+    const SAND_PARTICLE_COUNT = 180;
+    const sandParticles = [];
+
+    function initParticles() {
+      sandParticles.length = 0;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (let i = 0; i < SAND_PARTICLE_COUNT; i++) {
+        sandParticles.push({
+          x: Math.random() * w,
+          y: h * 0.35 + Math.random() * (h * 0.55),
+          vx: 2 + Math.random() * 4.5,
+          vy: (Math.random() - 0.45) * 1.5,
+          size: 0.8 + Math.random() * 2.2,
+          alpha: 0.2 + Math.random() * 0.75
+        });
+      }
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.scale(dpr, dpr);
+      initParticles();
+    }
+    window.addEventListener('resize', resize);
+
+    // 插值計算
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function getAnimationState(tNorm) {
+      // tNorm: 0.0 ~ 1.0
+      const scaled = tNorm * 4; // 0 ~ 4
+      const curIdx = Math.min(Math.floor(scaled), 3);
+      const frac = scaled - curIdx;
+      
+      // 平滑緩動
+      const ease = frac * frac * (3 - 2 * frac);
+
+      const sA = STAGES[curIdx];
+      const sB = STAGES[curIdx + 1];
+
+      return {
+        activeStageIdx: Math.min(Math.round(scaled), 4),
+        fenceGrowth: lerp(sA.fenceGrowth, sB.fenceGrowth, ease),
+        duneGrowth: lerp(sA.duneGrowth, sB.duneGrowth, ease),
+        plantGrowth: lerp(sA.plantGrowth, sB.plantGrowth, ease),
+        forestGrowth: lerp(sA.forestGrowth, sB.forestGrowth, ease),
+        windStrength: lerp(sA.windStrength, sB.windStrength, ease)
+      };
+    }
+
+    // 計算沙灘與沙丘高度曲線
+    function getTerrainElevation(x, w, h, duneGrowth) {
+      const baseCoastY = h * 0.74;
+      const beachSlope = (1 - x / w) * 36;
+      let y = baseCoastY + beachSlope;
+
+      // 沙丘核心位置 (約在畫面中段 56% 處)
+      const duneCenter = w * 0.56;
+      const duneWidth = w * 0.16;
+      const dist = (x - duneCenter) / duneWidth;
+
+      if (Math.abs(dist) < 2.8) {
+        // 高斯沙丘隆起形狀
+        const gaussian = Math.exp(-0.5 * dist * dist);
+        const maxDuneHeight = (h * 0.28) * duneGrowth;
+        y -= gaussian * maxDuneHeight;
+      }
+
+      // 海岸拍浪微小凹折
+      if (x < w * 0.32) {
+        y += Math.sin((x / (w * 0.32)) * Math.PI) * 12;
+      }
+
+      return y;
+    }
+
+    // --- 各層次精緻繪圖 ---
+
+    // 1. 天空與海岸大氣漸層
+    function drawSky(w, h, time) {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+      skyGrad.addColorStop(0, '#0c1626');
+      skyGrad.addColorStop(0.35, '#1e293b');
+      skyGrad.addColorStop(0.7, '#334155');
+      skyGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 海平面夕陽/朝陽暖光光暈
+      const sunGrad = ctx.createRadialGradient(w * 0.78, h * 0.38, 10, w * 0.78, h * 0.38, 260);
+      sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+      sunGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.12)');
+      sunGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // 2. 海洋與拍浪動畫
+    function drawOcean(w, h, time) {
+      const seaWidth = w * 0.35;
+      const seaBaseY = h * 0.77;
+
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, seaBaseY);
+
+        for (let x = 0; x <= seaWidth; x += 8) {
+          const wave1 = Math.sin(x * 0.024 + time * 3.2 + layer * 1.8) * (5 + layer * 2);
+          const wave2 = Math.cos(time * 1.8 + x * 0.012) * 4;
+          ctx.lineTo(x, seaBaseY + wave1 + wave2 + layer * 8);
+        }
+
+        ctx.lineTo(seaWidth, h);
+        ctx.closePath();
+
+        if (layer === 0) ctx.fillStyle = 'rgba(8, 47, 73, 0.95)';
+        else if (layer === 1) ctx.fillStyle = 'rgba(3, 105, 161, 0.85)';
+        else ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.fill();
+      }
+
+      // 海浪拍打白沫線
+      ctx.strokeStyle = 'rgba(240, 249, 255, 0.85)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let x = seaWidth * 0.65; x <= seaWidth; x += 6) {
+        const foamY = seaBaseY + Math.sin(x * 0.08 + time * 3.5) * 4 + 14;
+        if (x === seaWidth * 0.65) ctx.moveTo(x, foamY);
+        else ctx.lineTo(x, foamY);
+      }
+      ctx.stroke();
+    }
+
+    // 3. 沙灘地層與沙丘實體
+    function drawTerrain(w, h, duneGrowth) {
+      // 下層濕潤深色硬基底
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 8) {
+        ctx.lineTo(x, getTerrainElevation(x, w, h, duneGrowth) + 26);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const subGrad = ctx.createLinearGradient(0, h * 0.6, 0, h);
+      subGrad.addColorStop(0, '#3f2e1e');
+      subGrad.addColorStop(1, '#1a120b');
+      ctx.fillStyle = subGrad;
+      ctx.fill();
+
+      // 表層金黃細沙坡面
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 6) {
+        ctx.lineTo(x, getTerrainElevation(x, w, h, duneGrowth));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+
+      const sandGrad = ctx.createLinearGradient(0, h * 0.48, 0, h * 0.88);
+      sandGrad.addColorStop(0, '#fef08a');
+      sandGrad.addColorStop(0.3, '#f59e0b');
+      sandGrad.addColorStop(0.7, '#b45309');
+      sandGrad.addColorStop(1, '#78350f');
+      ctx.fillStyle = sandGrad;
+      ctx.fill();
+
+      // 風吹波紋沙痕 (Ripple marks)
+      ctx.strokeStyle = 'rgba(180, 83, 9, 0.4)';
+      ctx.lineWidth = 1.6;
+      for (let line = 0; line < 4; line++) {
+        ctx.beginPath();
+        const startX = w * (0.36 + line * 0.12);
+        const endX = startX + w * 0.16;
+        for (let x = startX; x < endX; x += 12) {
+          const y = getTerrainElevation(x, w, h, duneGrowth) + 5 + line * 4;
+          if (x === startX) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y + Math.sin(x * 0.14) * 2);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // 4. 立體竹編堆砂籬 (竹籤 / 冰棒棍柵欄)
+    function drawSandFence(w, h, duneGrowth, fenceGrowth) {
+      if (fenceGrowth <= 0.02) return;
+
+      const fenceX = w * 0.45;
+      const groundY = getTerrainElevation(fenceX, w, h, duneGrowth);
+      const fullFenceH = (h * 0.14) * fenceGrowth;
+      const fenceWidth = w * 0.09;
+
+      ctx.save();
+      const stickNum = 15;
+      const stickSpacing = fenceWidth / stickNum;
+
+      // 直立竹籤 (交錯高低與木質色澤)
+      for (let i = 0; i <= stickNum; i++) {
+        const sx = fenceX + (i - stickNum / 2) * stickSpacing;
+        const curGround = getTerrainElevation(sx, w, h, duneGrowth);
+        const stickH = fullFenceH * (0.88 + Math.sin(i * 1.6) * 0.12);
+        const topY = curGround - stickH;
+
+        // 竹籤主體
+        ctx.fillStyle = i % 2 === 0 ? '#b45309' : '#d97706';
+        ctx.beginPath();
+        ctx.roundRect(sx - 2, topY, 4, stickH + 8, 1.5);
+        ctx.fill();
+
+        // 竹節細節
+        ctx.fillStyle = 'rgba(69, 26, 3, 0.7)';
+        ctx.fillRect(sx - 2, topY + stickH * 0.33, 4, 1.4);
+        ctx.fillRect(sx - 2, topY + stickH * 0.66, 4, 1.4);
+      }
+
+      // 橫向加固橫樑 (模擬冰棒棍/橫木綁線)
+      [0.32, 0.7].forEach(ratio => {
+        const railY = groundY - fullFenceH * ratio;
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.roundRect(fenceX - fenceWidth * 0.54, railY, fenceWidth * 1.08, 5, 2);
+        ctx.fill();
+
+        // 麻繩綁線節點
+        ctx.fillStyle = '#3a1805';
+        for (let i = 0; i <= stickNum; i += 2) {
+          const sx = fenceX + (i - stickNum / 2) * stickSpacing;
+          ctx.fillRect(sx - 2.5, railY - 1, 5, 7);
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // 5. 先驅耐鹽地被植物 (馬鞍藤蔓延、開出紫色小花與深根)
+    function drawPioneerPlants(w, h, duneGrowth, plantGrowth) {
+      if (plantGrowth <= 0.02) return;
+
+      ctx.save();
+      const plantNodes = [
+        { rx: 0.52, scale: 1.1, type: 'vine' },
+        { rx: 0.55, scale: 1.3, type: 'grass' },
+        { rx: 0.58, scale: 1.6, type: 'vine' },
+        { rx: 0.61, scale: 1.4, type: 'grass' },
+        { rx: 0.64, scale: 1.7, type: 'vine' },
+        { rx: 0.67, scale: 1.2, type: 'grass' }
+      ];
+
+      plantNodes.forEach(p => {
+        const px = w * p.rx;
+        const py = getTerrainElevation(px, w, h, duneGrowth);
+        const pSize = p.scale * plantGrowth;
+
+        if (p.type === 'vine') {
+          // 馬鞍藤馬鞍型葉片
+          ctx.fillStyle = `rgba(34, 197, 94, ${Math.min(plantGrowth * 1.3, 1)})`;
+          ctx.beginPath();
+          ctx.ellipse(px, py - 4 * pSize, 15 * pSize, 8 * pSize, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(21, 128, 61, ${Math.min(plantGrowth * 1.3, 1)})`;
+          ctx.beginPath();
+          ctx.ellipse(px + 6 * pSize, py - 7 * pSize, 11 * pSize, 6 * pSize, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 馬鞍藤紫色小花 (生長成熟時綻放)
+          if (plantGrowth > 0.45) {
+            ctx.fillStyle = '#c084fc';
+            ctx.beginPath();
+            ctx.arc(px - 5 * pSize, py - 9 * pSize, 3 * pSize, 0, Math.PI * 2);
+            ctx.arc(px + 8 * pSize, py - 8 * pSize, 2.6 * pSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 花心黃點
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(px - 5 * pSize, py - 9 * pSize, 1 * pSize, 0, Math.PI * 2);
+            ctx.arc(px + 8 * pSize, py - 8 * pSize, 0.9 * pSize, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // 濱刺麥叢生細葉
+          ctx.strokeStyle = `rgba(74, 222, 128, ${Math.min(plantGrowth * 1.3, 1)})`;
+          ctx.lineWidth = 2 * pSize;
+          const bladeCount = 6;
+          for (let b = 0; b < bladeCount; b++) {
+            const angle = -Math.PI * 0.5 + (b - (bladeCount - 1) / 2) * 0.28;
+            const len = 20 * pSize;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            const cx = px + Math.cos(angle) * (len * 0.5) - 3;
+            const cy = py + Math.sin(angle) * (len * 0.5);
+            const ex = px + Math.cos(angle) * len;
+            const ey = py + Math.sin(angle) * len;
+            ctx.quadraticCurveTo(cx, cy, ex, ey);
+            ctx.stroke();
+          }
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // 6. 木麻黃防風保安林 (高大樹群，迎風自然搖擺)
+    function drawCoastalForest(w, h, duneGrowth, forestGrowth, time, windStrength) {
+      if (forestGrowth <= 0.02) return;
+
+      ctx.save();
+      const treeList = [
+        { rx: 0.72, scale: 0.75, trunk: '#78350f', needleColor: '#065f46' },
+        { rx: 0.77, scale: 1.15, trunk: '#59290b', needleColor: '#047857' },
+        { rx: 0.82, scale: 0.92, trunk: '#78350f', needleColor: '#065f46' },
+        { rx: 0.87, scale: 1.35, trunk: '#451a03', needleColor: '#047857' },
+        { rx: 0.92, scale: 1.05, trunk: '#59290b', needleColor: '#065f46' },
+        { rx: 0.96, scale: 1.25, trunk: '#451a03', needleColor: '#047857' }
+      ];
+
+      treeList.forEach((t, i) => {
+        const tx = w * t.rx;
+        const groundY = getTerrainElevation(tx, w, h, duneGrowth);
+        const actualH = (h * 0.42) * t.scale * forestGrowth;
+        const trunkW = 8 * t.scale * forestGrowth;
+        const treeSway = Math.sin(time * 2.4 + i) * (5 * t.scale * windStrength);
+
+        // 主樹幹
+        ctx.fillStyle = t.trunk;
+        ctx.beginPath();
+        ctx.moveTo(tx - trunkW / 2, groundY);
+        ctx.lineTo(tx + trunkW / 2, groundY);
+        ctx.lineTo(tx + trunkW * 0.25 + treeSway * 0.5, groundY - actualH * 0.7);
+        ctx.lineTo(tx - trunkW * 0.25 + treeSway * 0.5, groundY - actualH * 0.7);
+        ctx.closePath();
+        ctx.fill();
+
+        // 漸層針葉樹冠 (層層堆疊)
+        const crownTiers = 4;
+        for (let tier = 0; tier < crownTiers; tier++) {
+          const tierY = groundY - actualH * (0.42 + tier * 0.17);
+          const tierW = (28 - tier * 4.5) * t.scale * forestGrowth;
+          const tierH = (20 - tier * 2.8) * t.scale * forestGrowth;
+          const tierSway = treeSway * (tier + 1) * 0.4;
+
+          ctx.fillStyle = tier % 2 === 0 ? t.needleColor : '#10b981';
+          ctx.beginPath();
+          ctx.ellipse(tx + tierSway, tierY, tierW, tierH, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 林下灌木 (林投/黃槿底層)
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.ellipse(tx - 12 * forestGrowth, groundY - 6 * forestGrowth, 18 * forestGrowth, 12 * forestGrowth, 0, 0, Math.PI * 2);
+        ctx.ellipse(tx + 14 * forestGrowth, groundY - 7 * forestGrowth, 20 * forestGrowth, 14 * forestGrowth, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    // 7. 飛砂動態粒子搬運系統
+    function updateAndDrawParticles(w, h, state) {
+      const speed = state.windStrength * 2.8;
+
+      sandParticles.forEach(p => {
+        p.x += p.vx * speed;
+        p.y += p.vy;
+
+        const groundY = getTerrainElevation(p.x, w, h, state.duneGrowth);
+        const fenceX = w * 0.45;
+        // 若撞到竹籬或落到地面，重置粒子
+        const hitFence = (state.fenceGrowth > 0.2) && (Math.abs(p.x - fenceX) < 18) && (p.y > groundY - h * 0.14 * state.fenceGrowth);
+
+        if (p.x > w || p.y > groundY || hitFence) {
+          p.x = -15 - Math.random() * 40;
+          p.y = h * 0.38 + Math.random() * (h * 0.4);
+          p.vx = 2 + Math.random() * 4.5;
+        }
+
+        ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // --- 更新頂部標籤與文字 ---
+    const sceneTitle = document.getElementById('scene-title');
+    const sceneDesc = document.getElementById('scene-desc');
+    const tabs = [
+      document.getElementById('tab-0'),
+      document.getElementById('tab-1'),
+      document.getElementById('tab-2'),
+      document.getElementById('tab-3'),
+      document.getElementById('tab-4')
+    ];
+
+    function updateTopUI(activeIdx) {
+      tabs.forEach((tab, i) => {
+        const ind = tab.querySelector('div');
+        if (i === activeIdx) {
+          tab.classList.add('border-amber-400', 'text-amber-300', 'scale-105', 'bg-slate-900/90');
+          tab.classList.remove('border-slate-750', 'text-slate-400', 'opacity-60', 'bg-slate-900/40');
+          ind.classList.remove('bg-transparent');
+          ind.classList.add('bg-amber-400');
+        } else {
+          tab.classList.remove('border-amber-400', 'text-amber-300', 'scale-105', 'bg-slate-900/90');
+          tab.classList.add('border-slate-750', 'text-slate-400', 'opacity-60', 'bg-slate-900/40');
+          ind.classList.add('bg-transparent');
+          ind.classList.remove('bg-amber-400');
+        }
+      });
+
+      const st = STAGES[activeIdx];
+      sceneTitle.innerText = st.title;
+      sceneDesc.innerText = st.desc;
+    }
+
+    // --- 主動畫渲染循環 ---
+    function animateLoop(now) {
+      const dt = (now - lastTimestamp) / 1000;
+      lastTimestamp = now;
+
+      if (isPlaying) {
+        elapsedTime += dt;
+        if (elapsedTime >= TOTAL_DURATION) {
+          elapsedTime = 0; // 自動無縫循環
+        }
+      }
+
+      const tNorm = elapsedTime / TOTAL_DURATION;
+      const state = getAnimationState(tNorm);
+      updateTopUI(state.activeStageIdx);
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 依序分層繪製
+      drawSky(w, h, now * 0.001);
+      drawTerrain(w, h, state.duneGrowth);
+      drawSandFence(w, h, state.duneGrowth, state.fenceGrowth);
+      drawPioneerPlants(w, h, state.duneGrowth, state.plantGrowth);
+      drawCoastalForest(w, h, state.duneGrowth, state.forestGrowth, now * 0.001, state.windStrength);
+      drawOcean(w, h, now * 0.001);
+      updateAndDrawParticles(w, h, state);
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    // 播放/暫停與重播事件
+    const btnToggle = document.getElementById('btn-toggle-play');
+    const iconPause = document.getElementById('icon-pause');
+    const iconPlay = document.getElementById('icon-play');
+    const btnReplay = document.getElementById('btn-replay');
+
+    btnToggle.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        iconPause.classList.remove('hidden');
+        iconPlay.classList.add('hidden');
+      } else {
+        iconPause.classList.add('hidden');
+        iconPlay.classList.remove('hidden');
+      }
+    });
+
+    btnReplay.addEventListener('click', () => {
+      elapsedTime = 0;
+      isPlaying = true;
+      iconPause.classList.remove('hidden');
+      iconPlay.classList.add('hidden');
+    });
+
+    // 點擊頂部標籤也可快速跳轉該階段觀看
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        elapsedTime = (idx / 4) * TOTAL_DURATION;
+      });
+    });
+
+    // 啟動動畫
+    window.onload = function () {
+      resize();
+      updateTopUI(0);
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+    <script src="./script.js"></script>
+  </body>
+</html>
